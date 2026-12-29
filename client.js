@@ -1687,17 +1687,38 @@ window.__ModuleLoader__.load({
           return 'request failed';
         };
 
+        const sendExecutionPrompt = async (sessionId, text) => {
+          let promptResult;
+          try {
+            const sessionRemote = ctx.get ? ctx.get('remote:session') : ctx.remote.session;
+            promptResult = await sessionRemote.prompt({
+              requestId: globalThis.crypto.randomUUID(),
+              sessionId,
+              mode: 'steer',
+              content: [{ type: 'text', text }],
+            });
+          } catch (error) {
+            return { ok: false, code: 'send', detail: error instanceof Error ? error.message : String(error) };
+          }
+          if (!promptResult || promptResult.ok !== true) return { ok: false, code: 'send', detail: failureDetail(promptResult) };
+          return { ok: true };
+        };
+
         /**
          * Primary action inside a plan document.
          * - A matching pending review is approved through the same answer channel
          *   the built-in Approve button uses; the original tool call continues
-         *   into implementation.
+         *   into implementation. A steering instruction then asks the model to
+         *   register and maintain its implementation todos: approval alone only
+         *   removes the plan-mode guard and does not guarantee a todo_write call.
          * - With plan mode still active after "Request changes" dismissed the
          *   review, leave plan mode and send a normal user instruction to start.
          * The plugin never fabricates an approval label or bypasses the review.
          */
         const startPlan = async (sessionId, request) => {
           try {
+            const promptText = typeof request.prompt === 'string' && request.prompt !== '' ? request.prompt : undefined;
+            if (promptText === undefined) return { ok: false, code: 'generic', detail: 'execution prompt is unavailable' };
             const pendingMap = ctx.uiSession.pendingInteractions.getSnapshot();
             const pending = pendingMap && typeof pendingMap.get === 'function' ? pendingMap.get(sessionId) : undefined;
             const pendingApproval = planReviewApprovalFor(pending, {
@@ -1711,6 +1732,8 @@ window.__ModuleLoader__.load({
               if (channel === 'rpc' && typeof pending.dismiss === 'function') {
                 try { await pending.dismiss(); } catch (error) { console.error('dsh-plan-workbench: failed to dismiss approved plan review', error); }
               }
+              const started = await sendExecutionPrompt(sessionId, promptText);
+              if (!started.ok) return started;
               return { ok: true, mode: 'approved' };
             }
             if (pending !== undefined) {
@@ -1728,19 +1751,8 @@ window.__ModuleLoader__.load({
               if (!exitResult || exitResult.ok !== true) return { ok: false, code: 'exit', detail: failureDetail(exitResult) };
               if (exitResult.value === undefined) return { ok: false, code: 'exit', detail: 'unknown command: /plan off' };
             }
-            let promptResult;
-            try {
-              const sessionRemote = ctx.get ? ctx.get('remote:session') : ctx.remote.session;
-              promptResult = await sessionRemote.prompt({
-                requestId: globalThis.crypto.randomUUID(),
-                sessionId,
-                mode: 'steer',
-                content: [{ type: 'text', text: request.prompt }],
-              });
-            } catch (error) {
-              return { ok: false, code: 'send', detail: error instanceof Error ? error.message : String(error) };
-            }
-            if (!promptResult || promptResult.ok !== true) return { ok: false, code: 'send', detail: failureDetail(promptResult) };
+            const started = await sendExecutionPrompt(sessionId, promptText);
+            if (!started.ok) return started;
             return { ok: true, mode: 'started' };
           } catch (error) {
             return { ok: false, code: 'generic', detail: error instanceof Error ? error.message : String(error) };
