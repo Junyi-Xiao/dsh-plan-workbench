@@ -1,0 +1,5 @@
+# The browser half renders the composer control; the built-in plan mode package
+# composed by the session's agent preset owns the mode, guidance, and exit tool.
+- insert:
+    - id: plan-workbench
+      name: 'dsh-plan-workbench'

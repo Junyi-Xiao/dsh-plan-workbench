@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Enhanced Plan mode: revisions, quotes, execution and live todos",
+    "description": "Adds a Plan button beside the permission control to enter the built-in plan mode with one click. Plans resubmitted in the same plan cycle update the same plan card and right-sidebar plan tab. Once the conversation has submitted a plan, a View plan row appears in the right-sidebar Environment card, so the newest plan can be reopened even after closing its tab. Select text in a plan document to insert it as a removable native quote in the composer; no guidance is added and existing drafts are preserved. The plan document header offers Start implementation: an awaiting review is approved through the built-in approval channel, while a ready plan updates plan mode and sends an implementation instruction. The end of each plan shows an implementation checklist; once work starts, its items and completion count update live from the built-in todo_write tool (not started, in progress, completed), and the completed record stays when implementation finishes. Turning the plugin off leaves /plan and the built-in controls working, but revisions are no longer consolidated and the quote action, View plan row, Start implementation button and live checklist are gone."
+  }
+}

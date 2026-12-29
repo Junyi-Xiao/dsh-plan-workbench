@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none">
+  <defs>
+    <linearGradient id="planWorkbenchBanner" x1="13" y1="10" x2="29" y2="19" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4B83C3"/>
+      <stop offset="1" stop-color="#3D74B8"/>
+    </linearGradient>
+  </defs>
+  <path d="M8.4 28.8c2.4-3 4.9-3.9 8.1-2.6 2.4 1 4.3.8 6.2-.5" stroke="#9DBBE3" stroke-width="2" stroke-linecap="round" stroke-dasharray="0.1 3.6"/>
+  <circle cx="8.4" cy="28.8" r="1.7" fill="#9DBBE3"/>
+  <path d="M12.2 28V9.2" stroke="#3D74B8" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M13.4 9.8h14.2l-2.5 4.6 2.5 4.6H13.4V9.8Z" fill="url(#planWorkbenchBanner)"/>
+  <path d="M13.4 9.8h14.2l-2.5 4.6H13.4V9.8Z" fill="#9DBBE3" fill-opacity="0.32"/>
+  <path d="M9.6 28.6h5.2" stroke="#3D74B8" stroke-width="2.4" stroke-linecap="round"/>
+</svg>
